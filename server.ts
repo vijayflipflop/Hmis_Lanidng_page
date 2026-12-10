@@ -233,6 +233,18 @@ async function createServer() {
         html = applyRouteMetadata(html, valid ? url : '/404');
       }
 
+      const publicConfig = {
+        VITE_RECAPTCHA_SITE_KEY: process.env.VITE_RECAPTCHA_SITE_KEY || '',
+        VITE_EMAILJS_SERVICE_ID: process.env.VITE_EMAILJS_SERVICE_ID || '',
+        VITE_EMAILJS_TEMPLATE_ID: process.env.VITE_EMAILJS_TEMPLATE_ID || '',
+        VITE_EMAILJS_PUBLIC_KEY: process.env.VITE_EMAILJS_PUBLIC_KEY || '',
+      };
+      const safeConfig = JSON.stringify(publicConfig).replace(/</g, '\\u003c');
+      html = html.replace(
+        '</head>',
+        () => `<script>window.__hmPublicConfig=${safeConfig};</script></head>`
+      );
+
       const responseHeaders: Record<string, string> = {
         'Content-Type': 'text/html; charset=utf-8',
       };

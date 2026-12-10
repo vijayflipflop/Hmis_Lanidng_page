@@ -20,18 +20,30 @@ import {
 } from '../components/common/RecaptchaCheckbox';
 import { contactSEO } from '../data/routeMetadata';
 
-const RECAPTCHA_SITE_KEY = (
-  import.meta.env?.VITE_RECAPTCHA_SITE_KEY ?? ''
-).trim();
-const EMAILJS_SERVICE_ID = (
-  import.meta.env?.VITE_EMAILJS_SERVICE_ID ?? ''
-).trim();
-const EMAILJS_TEMPLATE_ID = (
-  import.meta.env?.VITE_EMAILJS_TEMPLATE_ID ?? ''
-).trim();
-const EMAILJS_PUBLIC_KEY = (
-  import.meta.env?.VITE_EMAILJS_PUBLIC_KEY ?? ''
-).trim();
+interface PublicContactConfig {
+  VITE_RECAPTCHA_SITE_KEY?: string;
+  VITE_EMAILJS_SERVICE_ID?: string;
+  VITE_EMAILJS_TEMPLATE_ID?: string;
+  VITE_EMAILJS_PUBLIC_KEY?: string;
+}
+
+function getPublicEnv(key: keyof PublicContactConfig): string {
+  const buildValue = (import.meta.env?.[key] ?? '').trim();
+  if (buildValue) return buildValue;
+  if (typeof window !== 'undefined') {
+    const runtimeConfig = (
+      window as Window & { __hmPublicConfig?: PublicContactConfig }
+    ).__hmPublicConfig;
+    const runtimeValue = (runtimeConfig?.[key] ?? '').trim();
+    if (runtimeValue) return runtimeValue;
+  }
+  return '';
+}
+
+const RECAPTCHA_SITE_KEY = getPublicEnv('VITE_RECAPTCHA_SITE_KEY');
+const EMAILJS_SERVICE_ID = getPublicEnv('VITE_EMAILJS_SERVICE_ID');
+const EMAILJS_TEMPLATE_ID = getPublicEnv('VITE_EMAILJS_TEMPLATE_ID');
+const EMAILJS_PUBLIC_KEY = getPublicEnv('VITE_EMAILJS_PUBLIC_KEY');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
