@@ -1,46 +1,90 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "Instrument Serif Fallback";
-  src: local("Noto Serif"), local("Droid Serif");
+  font-family: "Instrument Serif Fallback Noto";
+  src: local("Noto Serif");
   font-style: normal;
   font-weight: 400;
-  size-adjust: 85%;
-  ascent-override: 116.47%;
-  descent-override: 36.47%;
+  size-adjust: 71.02%;
+  ascent-override: 139.4%;
+  descent-override: 43.65%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: "Instrument Serif Fallback";
-  src: local("Noto Serif"), local("Droid Serif");
+  font-family: "Instrument Serif Fallback Noto";
+  src: local("Noto Serif");
   font-style: italic;
   font-weight: 400;
-  size-adjust: 85%;
-  ascent-override: 116.47%;
-  descent-override: 36.47%;
+  size-adjust: 77.2%;
+  ascent-override: 128.24%;
+  descent-override: 40.16%;
   line-gap-override: 0%;
 }
 
 @font-face {
   font-family: "Instrument Serif Fallback Times";
-  src: local("Times New Roman");
+  src: local("Times New Roman"), local("Liberation Serif");
   font-style: normal;
   font-weight: 400;
-  size-adjust: 96%;
-  ascent-override: 103.13%;
-  descent-override: 32.29%;
+  size-adjust: 83.8%;
+  ascent-override: 118.14%;
+  descent-override: 36.99%;
   line-gap-override: 0%;
 }
 
 @font-face {
   font-family: "Instrument Serif Fallback Times";
-  src: local("Times New Roman");
+  src: local("Times New Roman"), local("Liberation Serif");
   font-style: italic;
   font-weight: 400;
-  size-adjust: 96%;
-  ascent-override: 103.13%;
-  descent-override: 32.29%;
+  size-adjust: 88.11%;
+  ascent-override: 112.36%;
+  descent-override: 35.18%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Instrument Serif Fallback DejaVu";
+  src: local("DejaVu Serif");
+  font-style: normal;
+  font-weight: 400;
+  size-adjust: 65.79%;
+  ascent-override: 150.48%;
+  descent-override: 47.12%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Instrument Serif Fallback DejaVu";
+  src: local("DejaVu Serif");
+  font-style: italic;
+  font-weight: 400;
+  size-adjust: 69.18%;
+  ascent-override: 143.1%;
+  descent-override: 44.81%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Instrument Serif Fallback";
+  src: local("Droid Serif"), local("Georgia");
+  font-style: normal;
+  font-weight: 400;
+  size-adjust: 76%;
+  ascent-override: 130.26%;
+  descent-override: 40.79%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Instrument Serif Fallback";
+  src: local("Droid Serif"), local("Georgia");
+  font-style: italic;
+  font-weight: 400;
+  size-adjust: 79.5%;
+  ascent-override: 124.53%;
+  descent-override: 38.99%;
   line-gap-override: 0%;
 }
 
@@ -48,28 +92,94 @@
   font-family: "Inter Fallback Roboto";
   src: local("Roboto");
   font-style: normal;
-  font-weight: 400 700;
-  size-adjust: 101.4%;
-  ascent-override: 95.54%;
-  descent-override: 23.79%;
+  font-weight: 400;
+  size-adjust: 107.4%;
+  ascent-override: 90.2%;
+  descent-override: 22.46%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Inter Fallback Roboto";
+  src: local("Roboto");
+  font-style: normal;
+  font-weight: 500 700;
+  size-adjust: 109.5%;
+  ascent-override: 88.47%;
+  descent-override: 22.03%;
   line-gap-override: 0%;
 }
 
 @font-face {
   font-family: "Inter Fallback Arial";
-  src: local("Arial"), local("Helvetica Neue");
+  src: local("Arial"), local("Helvetica Neue"), local("Liberation Sans");
   font-style: normal;
-  font-weight: 400 700;
-  size-adjust: 107.64%;
-  ascent-override: 90%;
-  descent-override: 22.43%;
+  font-weight: 400;
+  size-adjust: 107.25%;
+  ascent-override: 90.33%;
+  descent-override: 22.49%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Inter Fallback Arial";
+  src: local("Arial"), local("Helvetica Neue"), local("Liberation Sans");
+  font-style: normal;
+  font-weight: 500 700;
+  size-adjust: 108.55%;
+  ascent-override: 89.24%;
+  descent-override: 22.22%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Inter Fallback Noto";
+  src: local("Noto Sans");
+  font-style: normal;
+  font-weight: 400;
+  size-adjust: 100.33%;
+  ascent-override: 96.56%;
+  descent-override: 24.05%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Inter Fallback Noto";
+  src: local("Noto Sans");
+  font-style: normal;
+  font-weight: 500 700;
+  size-adjust: 103.65%;
+  ascent-override: 93.46%;
+  descent-override: 23.28%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Inter Fallback DejaVu";
+  src: local("DejaVu Sans");
+  font-style: normal;
+  font-weight: 400;
+  size-adjust: 94%;
+  ascent-override: 103.06%;
+  descent-override: 25.66%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Inter Fallback DejaVu";
+  src: local("DejaVu Sans");
+  font-style: normal;
+  font-weight: 500 700;
+  size-adjust: 97.1%;
+  ascent-override: 99.77%;
+  descent-override: 24.85%;
   line-gap-override: 0%;
 }
 
 :root {
   /* Font Families */
-  --font-serif: "Instrument Serif", "Instrument Serif Fallback", "Instrument Serif Fallback Times", serif;
-  --font-sans: "Inter", "Inter Fallback Roboto", "Inter Fallback Arial", sans-serif;
+  --font-serif: "Instrument Serif", "Instrument Serif Fallback Noto", "Instrument Serif Fallback Times", "Instrument Serif Fallback", "Instrument Serif Fallback DejaVu", serif;
+  --font-sans: "Inter", "Inter Fallback Roboto", "Inter Fallback Arial", "Inter Fallback Noto", "Inter Fallback DejaVu", sans-serif;
   --font-mono: "JetBrains Mono", SFMono-Regular, Consolas, monospace;
 
   /* Semantic Theme Colors */

@@ -4,6 +4,8 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import emailjs from '@emailjs/browser';
+import { useLocation } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import { Mail, Phone, MapPin, ChevronsRight } from 'lucide-react';
@@ -21,20 +23,64 @@ import { contactSEO } from '../data/routeMetadata';
 const RECAPTCHA_SITE_KEY = (
   import.meta.env?.VITE_RECAPTCHA_SITE_KEY ?? ''
 ).trim();
+const EMAILJS_SERVICE_ID = (
+  import.meta.env?.VITE_EMAILJS_SERVICE_ID ?? ''
+).trim();
+const EMAILJS_TEMPLATE_ID = (
+  import.meta.env?.VITE_EMAILJS_TEMPLATE_ID ?? ''
+).trim();
+const EMAILJS_PUBLIC_KEY = (
+  import.meta.env?.VITE_EMAILJS_PUBLIC_KEY ?? ''
+).trim();
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function resolveInquiryTopic(search: string): string {
+  const params = new URLSearchParams(search);
+  const inquiry = params.get('inquiry');
+  const product = params.get('product');
+  const productLabels: Record<string, string> = {
+    hmis: 'Hospital Management Software',
+    cms: 'Clinical Management Software',
+    lab: 'Lab Management Software',
+    emr: 'Electronic Medical Records',
+  };
+  if (product && productLabels[product]) {
+    return inquiry === 'demo'
+      ? `Request a Free Demo - ${productLabels[product]}`
+      : productLabels[product];
+  }
+  if (inquiry === 'demo') {
+    return 'Request a Free Demo';
+  }
+  return '';
+}
 
 export default function Contact() {
   const { href: emailHref, handleEmailClick } = useProtectedEmail();
+  const location = useLocation();
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
     howHelp: '',
-    message: ''
+    message: '',
   });
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [submitErrorMessage, setSubmitErrorMessage] = useState<string>(
+    'Please fill in all mandatory fields with valid values.'
+  );
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
   const [captchaError, setCaptchaError] = useState<string | null>(null);
   const recaptchaRef = useRef<RecaptchaCheckboxHandle>(null);
   const submitTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const topic = resolveInquiryTopic(location.search);
+    if (topic) {
+      setFormData((prev) => (prev.howHelp ? prev : { ...prev, howHelp: topic }));
+    }
+  }, [location.search]);
 
   useEffect(() => {
     return () => {
@@ -93,21 +139,31 @@ export default function Contact() {
       fullName: '',
       email: '',
       howHelp: '',
-      message: ''
+      message: '',
     });
     setSubmitStatus('idle');
+    setSubmitErrorMessage('Please fill in all mandatory fields with valid values.');
+    setIsSubmitting(false);
     setCaptchaError(null);
     recaptchaRef.current?.reset();
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     if (submitTimerRef.current !== null) {
       window.clearTimeout(submitTimerRef.current);
       submitTimerRef.current = null;
     }
 
-    if (!formData.fullName.trim() || !formData.email.trim()) {
+    const trimmedName = formData.fullName.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedHowHelp = formData.howHelp.trim();
+    const trimmedMessage = formData.message.trim();
+
+    if (!trimmedName || !trimmedEmail || !EMAIL_REGEX.test(trimmedEmail)) {
+      setSubmitErrorMessage('Please fill in all mandatory fields with valid values.');
       setSubmitStatus('error');
       return;
     }
@@ -128,24 +184,70 @@ export default function Contact() {
       return;
     }
 
-    console.log('Contact form submitted:', {
-      ...formData,
-      recaptchaToken,
-    });
+    if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) {
+      setSubmitErrorMessage(
+        'Contact form delivery is currently unavailable. Please configure EmailJS or contact us directly via email or WhatsApp.'
+      );
+      setSubmitStatus('error');
+      return;
+    }
 
+    setIsSubmitting(true);
     setCaptchaError(null);
-    setSubmitStatus('success');
-    setFormData({
-      fullName: '',
-      email: '',
-      howHelp: '',
-      message: ''
-    });
-    recaptchaRef.current?.reset();
-    submitTimerRef.current = window.setTimeout(() => {
-      setSubmitStatus('idle');
-      submitTimerRef.current = null;
-    }, 5000);
+    setSubmitStatus('idle');
+
+    try {
+      await emailjs.send(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        {
+          from_name: trimmedName,
+          name: trimmedName,
+          from_email: trimmedEmail,
+          email: trimmedEmail,
+          reply_to: trimmedEmail,
+          how_help: trimmedHowHelp || 'General Inquiry',
+          title: trimmedHowHelp || 'General Inquiry',
+          subject: trimmedHowHelp || 'Website Contact Inquiry',
+          message: trimmedMessage || 'No additional message provided.',
+          page_url: typeof window !== 'undefined' ? window.location.href : '',
+          'g-recaptcha-response': recaptchaToken,
+        },
+        {
+          publicKey: EMAILJS_PUBLIC_KEY,
+        }
+      );
+
+      setSubmitStatus('success');
+      setFormData({
+        fullName: '',
+        email: '',
+        howHelp: '',
+        message: '',
+      });
+      recaptchaRef.current?.reset();
+      submitTimerRef.current = window.setTimeout(() => {
+        setSubmitStatus('idle');
+        submitTimerRef.current = null;
+      }, 6000);
+    } catch (error) {
+      const errorText =
+        typeof error === 'object' &&
+        error !== null &&
+        'text' in error &&
+        typeof (error as { text?: unknown }).text === 'string'
+          ? (error as { text: string }).text
+          : null;
+      setSubmitErrorMessage(
+        errorText
+          ? `We could not send your message (${errorText}). Please try again or reach us directly via email or WhatsApp.`
+          : 'We could not send your message right now. Please try again or reach us directly via email or WhatsApp.'
+      );
+      setSubmitStatus('error');
+      recaptchaRef.current?.reset();
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -369,23 +471,34 @@ export default function Contact() {
 
               {/* Form submit handlers feed-back UI */}
               {submitStatus === 'success' && (
-                <div className="brand-text-xl p-[var(--space-md)] bg-[#f0fdf4] text-[#166534] border border-[#bbf7d0] rounded-[var(--radius-xl)]" id="msg-submit-success">
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="brand-text-xl p-[var(--space-md)] bg-[#f0fdf4] text-[#166534] border border-[#bbf7d0] rounded-[var(--radius-xl)]"
+                  id="msg-submit-success"
+                >
                   Your message has been received successfully! Our representative will connect with you shortly.
                 </div>
               )}
               {submitStatus === 'error' && (
-                <div className="brand-text-xl p-[var(--space-md)] bg-[#fef2f2] text-[#991b1b] border border-[#fecaca] rounded-[var(--radius-xl)]" id="msg-submit-error">
-                  Please fill in all mandatory fields with valid values.
+                <div
+                  role="alert"
+                  className="brand-text-xl p-[var(--space-md)] bg-[#fef2f2] text-[#991b1b] border border-[#fecaca] rounded-[var(--radius-xl)]"
+                  id="msg-submit-error"
+                >
+                  {submitErrorMessage}
                 </div>
               )}
 
               {/* Submission button */}
               <button
                 type="submit"
-                className="w-full brand-text-2xl-medium text-[var(--color-brand-white)] bg-[var(--brand-charcoal-dark)] hover:bg-[var(--color-brand-black)] rounded-[var(--radius-xl)] py-[var(--space-md)] px-[var(--space-lg)] transition-all duration-200 shadow-[var(--shadow-sm)] cursor-pointer select-none active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2"
+                disabled={isSubmitting}
+                aria-busy={isSubmitting}
+                className="w-full brand-text-2xl-medium text-[var(--color-brand-white)] bg-[var(--brand-charcoal-dark)] hover:bg-[var(--color-brand-black)] disabled:opacity-60 disabled:cursor-not-allowed rounded-[var(--radius-xl)] py-[var(--space-md)] px-[var(--space-lg)] transition-all duration-200 shadow-[var(--shadow-sm)] cursor-pointer select-none active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2"
                 id="btn-submit-message"
               >
-                Submit Message
+                {isSubmitting ? 'Sending...' : 'Submit Message'}
               </button>
             </form>
           </div>

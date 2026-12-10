@@ -86,11 +86,15 @@ function buildLcpImagePreloads(
 
   if (url === '/hospital-management-software') {
     const hms480 = findAssetPath(assets, 'hms_hero_4x3_480-');
+    const hms600 = findAssetPath(assets, 'hms_hero_4x3_600-');
     const hms768 = findAssetPath(assets, 'hms_hero_4x3_768-');
     const hms900 = findAssetPath(assets, 'hms_hero_4x3_900-');
     if (hms480 && hms768 && hms900) {
+      const srcset = hms600
+        ? `${hms480} 480w, ${hms600} 600w, ${hms768} 768w, ${hms900} 900w`
+        : `${hms480} 480w, ${hms768} 768w, ${hms900} 900w`;
       return [
-        `<link rel="preload" as="image" imagesrcset="${hms480} 480w, ${hms768} 768w, ${hms900} 900w" imagesizes="(max-width: 1023px) 92vw, 600px" fetchpriority="high">`,
+        `<link rel="preload" as="image" imagesrcset="${srcset}" imagesizes="(max-width: 1023px) 92vw, 600px" fetchpriority="high">`,
       ];
     }
   }
@@ -175,7 +179,7 @@ function injectRoutePreloads(
     return nextHtml;
   }
 
-  const loaderScript = `<script>(function(){var b=false,p=${JSON.stringify(allPreloads)},e=${JSON.stringify(entryScriptSrc)},evts=['pointerdown','keydown','touchstart','scroll','mousemove','focusin'];function boot(){if(b)return;b=true;for(var j=0;j<evts.length;j++){window.removeEventListener(evts[j],boot);}for(var i=0;i<p.length;i++){var l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=p[i];document.head.appendChild(l);}var s=document.createElement('script');s.type='module';s.crossOrigin='';s.src=e;document.head.appendChild(s);}document.addEventListener('click',function(ev){var t=ev.target&&ev.target.closest;if(!t||window.__hmHydrated)return;if(t.call(ev.target,'#nav-btn-mobile-toggle')){window.__hmPendingMobileMenu=true;boot();}else if(t.call(ev.target,'#nav-link-modules-trigger')){window.__hmPendingModulesMenu=true;boot();}},true);for(var k=0;k<evts.length;k++){window.addEventListener(evts[k],boot,{passive:true,once:true});}function scheduleBoot(){window.setTimeout(boot,7500);}if(document.readyState==='complete'){scheduleBoot();}else{window.addEventListener('load',scheduleBoot,{once:true});}})();</script>`;
+  const loaderScript = `<script>(function(){var b=false,p=${JSON.stringify(allPreloads)},e=${JSON.stringify(entryScriptSrc)},evts=['pointerdown','keydown','touchstart','scroll','mousemove','focusin'];function boot(){if(b)return;b=true;for(var j=0;j<evts.length;j++){window.removeEventListener(evts[j],boot);}for(var i=0;i<p.length;i++){var l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=p[i];document.head.appendChild(l);}var s=document.createElement('script');s.type='module';s.crossOrigin='';s.src=e;document.head.appendChild(s);}function togglePreFaq(btn){var idx=parseInt(btn.id.replace('faq-btn-',''),10);if(isNaN(idx))return;var item=btn.closest('[id^="faq-item-"]');var acc=item&&item.parentElement;var accId=(acc&&acc.id)||'faq-accordion-container';window.__hmPendingFaq=window.__hmPendingFaq||{};var prev=window.__hmPendingFaq[accId];var next=(prev===idx)?null:idx;window.__hmPendingFaq[accId]=next;var scope=acc||document;var btns=scope.querySelectorAll('button[id^="faq-btn-"]');for(var i=0;i<btns.length;i++){var bi=parseInt(btns[i].id.replace('faq-btn-',''),10);var open=(bi===next);btns[i].setAttribute('aria-expanded',open?'true':'false');var body=scope.querySelector('#faq-body-'+bi);if(body){body.setAttribute('aria-hidden',open?'false':'true');if(open){body.classList.remove('grid-rows-[0fr]','opacity-0');body.classList.add('grid-rows-[1fr]','opacity-100');}else{body.classList.remove('grid-rows-[1fr]','opacity-100');body.classList.add('grid-rows-[0fr]','opacity-0');}}var ind=scope.querySelector('#faq-indicator-'+bi);if(ind){var svg=ind.querySelector('svg');if(svg){svg.setAttribute('id',open?'faq-icon-minus-'+bi:'faq-icon-plus-'+bi);svg.setAttribute('class','lucide '+(open?'lucide-minus':'lucide-plus')+' h-4 w-4 text-white stroke-[2.5]');svg.innerHTML=open?'<path d="M5 12h14"></path>':'<path d="M5 12h14"></path><path d="M12 5v14"></path>';}}}}document.addEventListener('click',function(ev){var t=ev.target&&ev.target.closest;if(!t||window.__hmHydrated)return;var faqBtn=t.call(ev.target,'button[id^="faq-btn-"]');if(faqBtn){togglePreFaq(faqBtn);boot();return;}if(t.call(ev.target,'#nav-btn-mobile-toggle')){window.__hmPendingMobileMenu=true;boot();}else if(t.call(ev.target,'#nav-link-modules-trigger')){window.__hmPendingModulesMenu=true;boot();}},true);for(var k=0;k<evts.length;k++){window.addEventListener(evts[k],boot,{passive:true,once:true});}function scheduleBoot(){window.setTimeout(boot,7500);}if(document.readyState==='complete'){scheduleBoot();}else{window.addEventListener('load',scheduleBoot,{once:true});}})();</script>`;
 
   return nextHtml.replace('</body>', () => `${loaderScript}</body>`);
 }

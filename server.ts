@@ -53,7 +53,7 @@ const REPORT_ONLY_CSP = [
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: https://images.unsplash.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.googletagmanager.com https://ssl.gstatic.com https://www.gstatic.com",
   "media-src 'self' https://upload.wikimedia.org",
-  "connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://stats.g.doubleclick.net https://www.google.com/recaptcha/",
+  "connect-src 'self' https://api.emailjs.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://stats.g.doubleclick.net https://www.google.com/recaptcha/",
   "frame-src 'self' https://www.googletagmanager.com https://www.google.com/recaptcha/",
 ].join('; ');
 

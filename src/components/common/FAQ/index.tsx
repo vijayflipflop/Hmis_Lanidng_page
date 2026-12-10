@@ -80,10 +80,29 @@ export const FAQ: React.FC<FAQProps> = ({
   alwaysRenderAnswers = false,
   questionAs = 'span',
 }) => {
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [activeIndex, setActiveIndex] = useState<number | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const pendingMap = (
+      window as Window & { __hmPendingFaq?: Record<string, number | null> }
+    ).__hmPendingFaq;
+    if (pendingMap && Object.prototype.hasOwnProperty.call(pendingMap, accordionId)) {
+      const pending = pendingMap[accordionId];
+      return typeof pending === 'number' ? pending : null;
+    }
+    return null;
+  });
 
   const toggleFAQ = (idx: number) => {
-    setActiveIndex(activeIndex === idx ? null : idx);
+    const next = activeIndex === idx ? null : idx;
+    if (typeof window !== 'undefined') {
+      const pendingMap = (
+        window as Window & { __hmPendingFaq?: Record<string, number | null> }
+      ).__hmPendingFaq;
+      if (pendingMap) {
+        delete pendingMap[accordionId];
+      }
+    }
+    setActiveIndex(next);
   };
 
   return (
@@ -127,6 +146,7 @@ export const FAQ: React.FC<FAQProps> = ({
                 {questionAs === 'h3' ? (
                   <h3 className="m-0">
                     <button
+                      type="button"
                       onClick={() => toggleFAQ(idx)}
                       className={buttonClassName}
                       aria-expanded={isOpen}
@@ -148,6 +168,7 @@ export const FAQ: React.FC<FAQProps> = ({
                   </h3>
                 ) : (
                   <button
+                    type="button"
                     onClick={() => toggleFAQ(idx)}
                     className={buttonClassName}
                     aria-expanded={isOpen}
